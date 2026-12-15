@@ -1,28 +1,24 @@
+﻿# Official lightweight Python image
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/app/src \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+# Python runtime configuration
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# Application working directory
 WORKDIR /app
 
-# Install the exact dependency versions used by the project.
-COPY requirements.txt /app/requirements.txt
-RUN python -m pip install --no-cache-dir -r /app/requirements.txt
+# Install dependencies first for better Docker layer caching
+COPY requirements.txt ./requirements.txt
+RUN python -m pip install --no-cache-dir -r requirements.txt
 
-# Run as a non-root user. Override these build args on Linux when needed
-# to match the owner of bind-mounted output directories.
-ARG APP_UID=1000
-ARG APP_GID=1000
-RUN groupadd --gid "${APP_GID}" app \
-    && useradd --uid "${APP_UID}" --gid app --create-home app \
-    && mkdir -p /app/data /app/models /app/predictions \
-    && chown -R app:app /app
+# Copy application source code
+COPY src/ ./src/
 
-COPY --chown=app:app src/ /app/src/
+# Include project datasets
+COPY data/ ./data/
 
-USER app
+# Create directories for generated artifacts
+RUN mkdir -p /app/models /app/predictions
 
-# Show the training CLI help when the image is started without an override.
-CMD ["python", "-m", "fidibo_rating.train", "--help"]
+# Default working directory
+WORKDIR /app

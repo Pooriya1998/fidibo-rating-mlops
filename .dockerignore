@@ -1,21 +1,44 @@
-.git
-.github
-.venv
-venv
-.mlops
-__pycache__
+﻿# Git metadata
+.git/
+.github/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+.mlops/
+.mlop/
+
+# Python cache
+__pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.joblib
-*.pkl
-*.pickle
-.pytest_cache
-.coverage
-htmlcov
-answers
-models/*
-!models/.gitkeep
-predictions/*
-!predictions/.gitkeep
-data
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Generated model artifacts
+/models/*.joblib
+/models/*.pkl
+
+# Generated predictions
+/predictions/*
+/answers/
+/predictions.csv
+*.log
+
+# Quera submission archives
+*.zip
+
+# Documentation
+README.md
+
+# Legacy implementation
+legacy/

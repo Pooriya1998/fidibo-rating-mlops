@@ -1,4 +1,4 @@
-name: fidibo-rating-mlops
+﻿name: fidibo-rating-mlops
 
 services:
   train:
@@ -6,12 +6,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        APP_UID: ${APP_UID:-1000}
-        APP_GID: ${APP_GID:-1000}
-    working_dir: /app
     profiles:
       - training
+    working_dir: /app
     command:
       - python
       - -m
@@ -36,12 +33,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-      args:
-        APP_UID: ${APP_UID:-1000}
-        APP_GID: ${APP_GID:-1000}
-    working_dir: /app
     profiles:
       - inference
+    working_dir: /app
     command:
       - python
       - -m

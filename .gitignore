@@ -1,41 +1,52 @@
-# Python
+﻿# Python cache
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-.Python
+*$py.class
 
 # Virtual environments
 .venv/
 venv/
 env/
+.mlop/
 .mlops/
 
-# Build and test artifacts
-build/
-dist/
-*.egg-info/
-.pytest_cache/
-.coverage
-htmlcov/
-
-# Serialized models and generated predictions
-*.joblib
-*.pkl
-*.pickle
-/models/*
-!/models/.gitkeep
-/predictions/*
-!/predictions/.gitkeep
-answers/
-
-# Editor / OS files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-
-# Local environment overrides
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Generated model artifacts
+/models/*
+!/models/.gitkeep
+*.joblib
+*.pkl
+
+# Generated predictions
+/predictions/*
+!/predictions/.gitkeep
+/predictions.csv
+/answers/
+
+# Quera submission archives
+/fidibo-rating-submission*.zip
+/submission.zip
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.idea/
+.vscode/

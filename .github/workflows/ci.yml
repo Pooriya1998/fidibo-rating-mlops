@@ -1,52 +1,98 @@
-name: Python CI
+﻿name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  package-check:
+  docker-compose-test:
+    name: Build, Train and Predict
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements.txt
 
-      - name: Install dependencies
+      - name: Install validation dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Compile package
+      - name: Compile Python source
         run: python -m compileall -q src
 
-      - name: Check training CLI
-        run: PYTHONPATH=src python -m fidibo_rating.train --help
+      - name: Validate Compose configuration
+        run: |
+          docker compose --profile training config --quiet
+          docker compose --profile inference config --quiet
 
-      - name: Check prediction CLI
-        run: PYTHONPATH=src python -m fidibo_rating.predict --help
+      - name: Prepare output directories
+        run: mkdir -p models predictions
 
-      - name: Train a smoke-test bundle
-        run: PYTHONPATH=src python -m fidibo_rating.train --data data/books_train.csv --out models/ci-rating-bundle.joblib --seed 42
+      - name: Build Docker image and train model
+        run: docker compose --profile training run --build --rm train
 
-      - name: Run batch prediction
-        run: PYTHONPATH=src python -m fidibo_rating.predict --bundle models/ci-rating-bundle.joblib --input data/new_books.csv --output predictions/ci-predictions.csv
+      - name: Run batch inference
+        run: docker compose --profile inference run --rm predict
 
-      - name: Build Docker image
-        run: docker build --tag fidibo-rating-mlops:ci .
-
-      - name: Validate prediction output
+      - name: Validate model bundle and predictions
         run: |
           python - <<'PY'
+          import joblib
           import pandas as pd
+          from pathlib import Path
 
-          predictions = pd.read_csv("predictions/ci-predictions.csv")
-          assert predictions.shape == (40, 2), predictions.shape
-          assert predictions.columns.tolist() == ["book_id", "predicted_rating"]
+          bundle_path = Path("models/rating_bundle.joblib")
+          prediction_path = Path("predictions/predicted_ratings.csv")
+
+          assert bundle_path.is_file(), "Model bundle was not created"
+          assert prediction_path.is_file(), "Prediction output was not created"
+
+          bundle = joblib.load(bundle_path)
+          assert set(bundle) == {"pipeline", "metadata"}
+
+          metadata = bundle["metadata"]
+          required_keys = {
+              "created_at",
+              "python_version",
+              "sklearn_version",
+              "numpy_version",
+              "pandas_version",
+              "features",
+              "target",
+              "params",
+              "metrics",
+          }
+
+          assert set(metadata) == required_keys
+          assert set(metadata["metrics"]) == {"rmse", "mae"}
+          assert metadata["metrics"]["rmse"] <= 0.36
+
+          predictions = pd.read_csv(prediction_path)
+          assert predictions.shape == (40, 2)
+          assert predictions.columns.tolist() == [
+              "book_id", "predicted_rating"
+          ]
           assert predictions["predicted_rating"].between(1, 5).all()
-          assert predictions["predicted_rating"].notna().all()
-          print("Prediction smoke test passed: 40 valid rows.")
+          assert (
+              predictions["predicted_rating"]
+              == predictions["predicted_rating"].round(2)
+          ).all()
+
+          print("Model bundle validation: PASSED")
+          print("Training RMSE:", metadata["metrics"]["rmse"])
+          print("Training MAE:", metadata["metrics"]["mae"])
+          print("Prediction rows:", len(predictions))
+          print("Prediction validation: PASSED")
           PY
