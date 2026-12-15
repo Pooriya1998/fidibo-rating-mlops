@@ -1,5 +1,8 @@
 # Fidibo Rating MLOps
 
+[![CI](https://github.com/Pooriya1998/fidibo-rating-mlops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Pooriya1998/fidibo-rating-mlops/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/release/python-3120/)
+
 A reproducible machine learning pipeline for predicting book ratings, featuring a self-contained model bundle, environment compatibility checks, and batch inference.
 
 ## Overview
