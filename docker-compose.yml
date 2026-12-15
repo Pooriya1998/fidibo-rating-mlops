@@ -1,0 +1,66 @@
+name: fidibo-rating-mlops
+
+services:
+  train:
+    image: fidibo-rating-mlops:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    working_dir: /app
+    profiles:
+      - training
+    command:
+      - python
+      - -m
+      - fidibo_rating.train
+      - --data
+      - data/books_train.csv
+      - --out
+      - models/rating_bundle.joblib
+      - --seed
+      - "${SEED:-42}"
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+        read_only: true
+      - type: bind
+        source: ./models
+        target: /app/models
+
+  predict:
+    image: fidibo-rating-mlops:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_UID: ${APP_UID:-1000}
+        APP_GID: ${APP_GID:-1000}
+    working_dir: /app
+    profiles:
+      - inference
+    command:
+      - python
+      - -m
+      - fidibo_rating.predict
+      - --bundle
+      - models/rating_bundle.joblib
+      - --input
+      - data/new_books.csv
+      - --output
+      - predictions/predicted_ratings.csv
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+        read_only: true
+      - type: bind
+        source: ./models
+        target: /app/models
+        read_only: true
+      - type: bind
+        source: ./predictions
+        target: /app/predictions
