@@ -13,7 +13,7 @@ The project addresses a common model deployment problem: preprocessing logic and
 
 This project solves that problem by packaging the complete scikit-learn preprocessing and prediction pipeline together with training metadata into a single serialized artifact.
 
-The project was developed as part of the MLOps training program at [Quera](https://quera.org/) and successfully passed its automated evaluation.
+The project was developed as part of the MLOps training program at [Quera](https://quera.org/).
 
 ## Key Features
 
